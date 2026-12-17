@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ร้านตัดผมชาย - ระบบจองคิวตัดผม</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts - Kanit & Chonburi -->
+    <link href="https://fonts.googleapis.com/css2?family=Chonburi&family=Kanit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Kanit', 'sans-serif'],
+                        thaiSign: ['Chonburi', 'serif'],
+                    },
+                    colors: {
+                        barberBlue: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            600: '#1d4ed8',
+                            700: '#1e40af',
+                            800: '#1e3a8a',
+                            900: '#172554',
+                        },
+                        barberRed: {
+                            50: '#fef2f2',
+                            100: '#fee2e2',
+                            500: '#ef4444',
+                            600: '#dc2626',
+                            700: '#b91c1c',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Kanit', sans-serif;
+            background-color: #ffffff;
+        }
+        .font-thai-sign {
+            font-family: 'Chonburi', serif;
+        }
+        .bg-barber-stripes {
+            background: repeating-linear-gradient(
+                -45deg,
+                rgba(29, 78, 216, 0.14),
+                rgba(29, 78, 216, 0.14) 28px,
+                #ffffff 28px,
+                #ffffff 56px,
+                rgba(220, 38, 38, 0.14) 56px,
+                rgba(220, 38, 38, 0.14) 84px,
+                #ffffff 84px,
+                #ffffff 112px
+            );
+        }
+        .barber-pole-border {
+            height: 8px;
+            background: repeating-linear-gradient(
+                -45deg,
+                #1d4ed8,
+                #1d4ed8 16px,
+                #ffffff 16px,
+                #ffffff 32px,
+                #dc2626 32px,
+                #dc2626 48px,
+                #ffffff 48px,
+                #ffffff 64px
+            );
+        }
+        select option:disabled {
+            color: #94a3b8;
+            background-color: #e2e8f0;
+        }
+    </style>
+</head>
+<body class="bg-barber-stripes min-h-screen text-slate-800 flex flex-col justify-between">
+    <!-- แถบคาดลายบาร์เบอร์ด้านบนสุด -->
+    <div class="barber-pole-border w-full"></div>
+
+    <!-- Switcher Bar (จำลองการสลับหน้า) -->
+    <div class="bg-barberBlue-900 text-white text-xs py-2.5 px-4 flex justify-between items-center shadow-md">
+        <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-barberRed-500 animate-pulse"></span>
+            <span class="font-medium">ระบบจองคิว ร้านตัดผมชาย (จำลองการแยกหน้า)</span>
+        </div>
+        <div class="flex bg-barberBlue-800 p-1 rounded-lg gap-1 border border-barberBlue-700">
+            <button onclick="switchView('customer')" id="nav-customer" class="px-3 py-1 rounded-md transition font-medium flex items-center gap-1.5 bg-barberRed-600 text-white shadow-sm">
+                <i class="fa-solid fa-user"></i> หน้าสำหรับลูกค้า
+            </button>
+            <button onclick="switchView('login')" id="nav-admin" class="px-3 py-1 rounded-md text-slate-200 transition hover:text-white font-medium flex items-center gap-1.5">
+                <i class="fa-solid fa-user-shield text-barberRed-400"></i> เข้าสู่ระบบแอดมิน
+            </button>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 1. หน้าสำหรับลูกค้า (Customer View) -->
+    <!-- ========================================== -->
+    <main id="customer-view" class="flex-grow">
+        <!-- Header Bar -->
+        <header class="bg-white/95 backdrop-blur-md border-b-2 border-barberBlue-700 py-5 px-6 mb-8 sticky top-0 z-40 shadow-sm">
+            <div class="max-w-4xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-4">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 bg-gradient-to-br from-barberBlue-700 via-barberBlue-600 to-barberRed-600 text-white rounded-2xl flex items-center justify-center text-2xl shadow-lg">
+                        <i class="fa-solid fa-scissors"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-thai-sign text-3xl sm:text-4xl tracking-wide text-barberBlue-800 flex items-center gap-2 drop-shadow-sm">
+                            ร้านตัดผมชาย
+                        </h1>
+                        <p class="text-xs text-barberRed-600 tracking-widest uppercase font-bold mt-1">BARBERSHOP & STYLING</p>
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center justify-center gap-3 text-xs sm:text-sm font-semibold text-slate-700 bg-slate-50 px-4 py-2 rounded-full border border-slate-200">
+                    <!-- ป้ายสถานะเปิด-ปิดร้าน -->
+                    <span id="customerShopStatusBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-700 border border-emerald-300">
+                        <span id="customerShopStatusDot" class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                        <span id="customerShopStatusText">เปิดร้าน</span>
+                    </span>
+                    <span class="text-slate-300">|</span>
+                    <span class="flex items-center gap-1.5"><i class="fa-regular fa-clock text-barberBlue-700"></i> 07:00 - 18:00 น.</span>
+                    <span class="text-slate-300">|</span>
+                    <span class="flex items-center gap-1.5"><i class="fa-solid fa-location-dot text-barberRed-600"></i> บ้านเค็งใหญ่ </span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Form Container -->
+        <div class="max-w-3xl mx-auto px-4 pb-12">
+            <!-- แจ้งเตือนเมื่อร้านปิด -->
+            <div id="shopClosedBanner" class="hidden mb-6 bg-barberRed-50 border-2 border-barberRed-300 text-barberRed-700 rounded-2xl p-4 flex items-center gap-3.5 shadow-sm">
+                <div class="w-11 h-11 rounded-xl bg-barberRed-600 text-white flex items-center justify-center text-xl shrink-0">
+                    <i class="fa-solid fa-store-slash"></i>
+                </div>
+                <div>
+                    <p class="font-extrabold text-sm sm:text-base">ขณะนี้ร้านปิดให้บริการชั่วคราว</p>
+                    <p class="text-xs text-barberRed-600 mt-0.5">เวลาเปิดทำการปกติ 07:00 - 18:00 น. สามารถติดต่อสอบถามหรือรอร้านเปิดให้บริการอีกครั้ง</p>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-3xl shadow-2xl shadow-barberBlue-900/10 p-6 sm:p-10 border-2 border-barberBlue-100">
+                <!-- Form Header -->
+                <div class="flex items-center gap-3 mb-8 pb-4 border-b-2 border-slate-100">
+                    <div class="w-11 h-11 bg-barberBlue-700 text-white rounded-xl flex items-center justify-center text-lg shadow-md">
+                        <i class="fa-regular fa-calendar-plus"></i>
+                    </div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-barberBlue-900">แบบฟอร์มจองคิวตัดผม</h2>
+                </div>
+
+                <form id="bookingForm" onsubmit="handleBookingSubmit(event)" class="space-y-6">
+                    <!-- Name & Phone -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-2">ชื่อ - นามสกุล <span class="text-barberRed-600">*</span></label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-barberBlue-600">
+                                    <i class="fa-regular fa-user"></i>
+                                </span>
+                                <input type="text" id="custName" required placeholder="กรุณากรอก ชื่อ-นามสกุล" class="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-barberBlue-600 focus:border-transparent outline-none transition text-sm">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-2">เบอร์โทรศัพท์ <span class="text-barberRed-600">*</span></label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-barberBlue-600">
+                                    <i class="fa-solid fa-phone"></i>
+                                </span>
+                                <input type="tel" id="custPhone" required placeholder="08X-XXX-XXXX" pattern="[0-9]{9,10}" class="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-barberBlue-600 focus:border-transparent outline-none transition text-sm">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Date & Time -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-2">วันที่ต้องการจอง <span class="text-barberRed-600">*</span></label>
+                            <div class="relative">
+                                <input type="date" id="bookingDate" required onchange="renderTimeSlots()" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-barberBlue-600 focus:border-transparent outline-none transition text-sm text-slate-700">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-2">เวลาไปตัดผม <span class="text-barberRed-600">*</span></label>
+                            <div class="relative">
+                                <select id="bookingTime" required class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-barberBlue-600 focus:border-transparent outline-none transition text-sm text-slate-700 appearance-none">
+                                    <option value="">-- เลือกช่วงเวลารับการบริการ --</option>
+                                    <option value="07:00">07:00 น.</option>
+                                    <option value="08:00">08:00 น.</option>
+                                    <option value="09:00">09:00 น.</option>
+                                    <option value="10:00">10:00 น.</option>
+                                    <option value="11:00">11:00 น.</option>
+                                    <option value="13:00">13:00 น.</option>
+                                    <option value="14:00">14:00 น.</option>
+                                    <option value="15:00">15:00 น.</option>
+                                    <option value="16:00">16:00 น.</option>
+                                    <option value="17:00">17:00 น.</option>
+                                </select>
+                                <span class="absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none text-slate-400 text-xs">
+                                    <i class="fa-solid fa-chevron-down"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Barber Info -->
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-2.5">ช่างตัดผมประจำร้าน</label>
+                        <div class="flex items-center gap-4 p-4 rounded-2xl bg-slate-50 border-2 border-barberBlue-200 shadow-sm">
+                            <div class="w-16 h-16 rounded-full bg-white border-2 border-slate-300 flex items-center justify-center shrink-0 shadow-inner">
+                                <i class="fa-solid fa-user text-black text-3xl"></i>
+                            </div>
+                            <div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span id="barberOwnerName" class="text-lg font-extrabold text-slate-900">ช่าง[ใส่ชื่อช่างที่นี่]</span>
+                                    <span class="px-2.5 py-0.5 bg-barberRed-600 text-white text-xs font-bold rounded-full shadow-sm">
+                                        เจ้าของร้าน
+                                    </span>
+                                </div>
+                                <p class="text-xs text-slate-500 mt-1">ดูแลและให้บริการตัดผมเองทุกขั้นตอน</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Select Service -->
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-3">เลือกบริการ <span class="text-barberRed-600">*</span></label>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <label class="flex items-center gap-3 p-3.5 bg-white border-2 border-slate-200 rounded-xl cursor-pointer hover:border-barberBlue-600 transition shadow-sm">
+                                <input type="checkbox" name="service" value="ตัดผมชาย (150฿)" class="w-4 h-4 accent-barberBlue-700 rounded border-slate-300">
+                                <span class="text-sm font-medium text-slate-700">ตัดผมชาย (150฿)</span>
+                            </label>
+                            <label class="flex items-center gap-3 p-3.5 bg-white border-2 border-slate-200 rounded-xl cursor-pointer hover:border-barberBlue-600 transition shadow-sm">
+                                <input type="checkbox" name="service" value="สระ-ไดร์-เซ็ต (150฿)" class="w-4 h-4 accent-barberBlue-700 rounded border-slate-300">
+                                <span class="text-sm font-medium text-slate-700">สระ-ไดร์-เซ็ต (150฿)</span>
+                            </label>
+                            <label class="flex items-center gap-3 p-3.5 bg-white border-2 border-slate-200 rounded-xl cursor-pointer hover:border-barberBlue-600 transition shadow-sm">
+                                <input type="checkbox" name="service" value="โกนหนวด/กันเครา (150฿)" class="w-4 h-4 accent-barberBlue-700 rounded border-slate-300">
+                                <span class="text-sm font-medium text-slate-700">โกนหนวด/กันเครา (150฿)</span>
+                            </label>
+                            <label class="flex items-center gap-3 p-3.5 bg-white border-2 border-slate-200 rounded-xl cursor-pointer hover:border-barberBlue-600 transition shadow-sm">
+                                <input type="checkbox" name="service" value="ดัดวอลลุ่ม (1,200฿)" class="w-4 h-4 accent-barberBlue-700 rounded border-slate-300">
+                                <span class="text-sm font-medium text-slate-700">ดัดวอลลุ่ม (1,200฿)</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Optional Note to Owner -->
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <label for="custNote" class="block text-sm font-semibold text-slate-700">
+                                ฝากข้อความถึงเจ้าของร้าน <span class="text-xs font-normal text-slate-400">(ไม่บังคับ)</span>
+                            </label>
+                        </div>
+                        <div class="relative">
+                            <span class="absolute top-3.5 left-3.5 pointer-events-none text-barberBlue-600">
+                                <i class="fa-regular fa-comment-dots"></i>
+                            </span>
+                            <textarea id="custNote" rows="2" placeholder="ฝากข้อความหรืออยากแจ้งอะไรไว้ล่วงหน้าก่อนรับบริการตรงนี้ได้เลยนะครับ" class="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-barberBlue-600 focus:border-transparent outline-none transition text-sm resize-none"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button id="submitBookingBtn" type="submit" class="w-full py-4 bg-gradient-to-r from-barberBlue-700 to-barberRed-600 hover:from-barberBlue-800 hover:to-barberRed-700 text-white font-bold rounded-2xl shadow-lg shadow-barberBlue-900/20 hover:shadow-xl transition transform active:scale-[0.99] text-base mt-6 flex justify-center items-center gap-2">
+                        <i class="fa-solid fa-paper-plane text-sm"></i> ยืนยันการจองคิวตัดผม
+                    </button>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <!-- ========================================== -->
+    <!-- Modal แจ้งเตือนจองสำเร็จ (แก้ไขให้เห็นส่วนหัวครบถ้วน ไม่ตกขอบบน) -->
+    <!-- ========================================== -->
+    <div id="successModal" class="fixed inset-0 bg-barberBlue-900/60 backdrop-blur-sm z-50 hidden overflow-y-auto p-4">
+        <div class="min-h-full flex items-center justify-center py-4">
+            <div class="bg-white rounded-3xl max-w-md w-full p-6 text-center shadow-2xl border-2 border-barberBlue-100">
+                <!-- ไอคอนติ๊กถูกสีฟ้า + หัวข้อจองคิวสำเร็จ -->
+                <div class="w-16 h-16 bg-barberBlue-100 text-barberBlue-700 rounded-full flex items-center justify-center mx-auto mb-3 text-3xl shadow-inner">
+                    <i class="fa-solid fa-check"></i>
+                </div>
+                <h3 class="text-2xl font-extrabold text-barberBlue-900 mb-1">จองคิวสำเร็จ!</h3>
+                <p class="text-slate-500 text-xs mb-1">ระบบได้รับข้อมูลการจองของคุณเรียบร้อยแล้ว</p>
+                <p class="text-slate-500 text-xs mb-4">หากต้องการยกเลิกคิว ติดต่อ 09X-XXX-XXXX</p>
+                
+                <!-- กล่องรายละเอียดคิว -->
+                <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 text-left mb-4 space-y-2">
+                    <div class="flex justify-between items-center text-sm">
+                        <span class="text-slate-500">หมายเลขคิว:</span>
+                        <span id="modalQueueId" class="font-bold text-barberRed-600 text-lg">B-001</span>
+                    </div>
+                    <div class="flex justify-between items-center text-sm">
+                        <span class="text-slate-500">ชื่อผู้จอง:</span>
+                        <span id="modalCustName" class="font-semibold text-slate-800">-</span>
+                    </div>
+                    <div class="flex justify-between items-center text-sm">
+                        <span class="text-slate-500">เวลานัดหมาย:</span>
+                        <span id="modalDateTime" class="font-semibold text-slate-800">-</span>
+                    </div>
+                    <div id="modalNoteRow" class="hidden pt-2 mt-2 border-t border-slate-200 text-xs">
+                        <span class="text-slate-500 block mb-0.5">ข้อความถึงเจ้าของร้าน:</span>
+                        <span id="modalCustNote" class="font-medium text-barberBlue-800 break-words">-</span>
+                    </div>
+                </div>
+
+                <!-- ส่วน QR Code แบบประเมินความพึงพอใจ -->
+                <div class="bg-barberBlue-50/70 border border-barberBlue-200 rounded-2xl p-3.5 mb-5 flex flex-col items-center">
+                    <div class="p-2 bg-white rounded-xl shadow-sm border border-slate-200 mb-2">
+                        <img id="qrCodeImg" src="QRbabercut.jpg" alt="QR Code แบบประเมินความพึงพอใจ" class="w-36 h-36 object-contain rounded-lg">
+                    </div>
+                    <p class="text-xs font-bold text-barberBlue-900">แบบประเมินความพึงพอใจระบบจองคิว</p>
+                    <p class="text-[11px] text-slate-500 mt-0.5">สแกนเพื่อประเมินการใช้งาน</p>
+                </div>
+
+                <button onclick="closeSuccessModal()" class="w-full py-3 bg-barberBlue-800 hover:bg-barberBlue-900 text-white font-bold rounded-xl shadow-md transition text-sm">
+                    ตกลง
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 2. หน้าเข้าสู่ระบบแอดมิน (Admin Login View) -->
+    <!-- ========================================== -->
+    <div id="login-view" class="container mx-auto max-w-md px-4 py-16 flex-grow hidden">
+        <div class="bg-white p-8 rounded-3xl shadow-xl border-2 border-barberBlue-100 text-center">
+            <div class="w-16 h-16 bg-barberBlue-50 text-barberBlue-700 rounded-2xl flex items-center justify-center mx-auto mb-4 text-2xl">
+                <i class="fa-solid fa-lock"></i>
+            </div>
+            <h2 class="text-2xl font-bold text-barberBlue-900 mb-1">เข้าสู่ระบบแอดมิน</h2>
+            <p class="text-slate-500 text-xs mb-6">สำหรับเจ้าของร้านและผู้ดูแลระบบเท่านั้น</p>
+            <form id="loginForm" onsubmit="handleLoginSubmit(event)" class="space-y-4 text-left">
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">ชื่อผู้ใช้งาน (Username)</label>
+                    <input type="text" id="adminUsername" required placeholder="ชื่อแอดมิน" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-barberBlue-600 outline-none transition text-sm">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">รหัสผ่าน (Password)</label>
+                    <input type="password" id="adminPassword" required placeholder="กรุณากรอกรหัสผ่าน" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-barberBlue-600 outline-none transition text-sm">
+                </div>
+                <div id="loginError" class="text-barberRed-600 text-xs font-semibold hidden">
+                    <i class="fa-solid fa-circle-exclamation"></i> รหัสผ่านไม่ถูกต้อง! (ใช้รหัส: 1234)
+                </div>
+                <button type="submit" class="w-full py-3.5 bg-barberBlue-800 hover:bg-barberBlue-900 text-white font-bold rounded-xl shadow-lg transition mt-2 text-sm">
+                    เข้าสู่ระบบ
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 3. หน้าศูนย์รวมคิว/แดชบอร์ด (Admin Dashboard) -->
+    <!-- ========================================== -->
+    <div id="admin-view" class="container mx-auto max-w-6xl px-4 py-8 flex-grow hidden">
+        <!-- Admin Bar -->
+        <div class="bg-barberBlue-900 text-white p-4 sm:p-6 rounded-3xl shadow-lg mb-6 flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <span class="px-3 py-1 bg-barberRed-600 text-xs font-bold rounded-full uppercase">Admin</span>
+                <h2 class="text-xl font-bold">ศูนย์รวมรายการคิวลูกค้า - ร้านตัดผมชาย</h2>
+            </div>
+            <div class="flex items-center gap-4">
+                <span class="text-slate-200 text-sm">คุณ: <strong id="adminDisplayName" class="text-white">เจ้าของร้าน</strong></span>
+                <button onclick="logoutAdmin()" class="px-4 py-2 bg-barberRed-600 hover:bg-barberRed-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-sm">
+                    <i class="fa-solid fa-right-from-bracket"></i> ออกจากระบบ
+                </button>
+            </div>
+        </div>
+
+        <!-- กล่องตั้งค่าสถานะเปิด/ปิดร้านประจำวันสำหรับแอดมิน -->
+        <div class="bg-white p-5 rounded-3xl shadow-md border-2 border-barberBlue-100 mb-8 flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3.5">
+                <div class="w-12 h-12 rounded-2xl bg-barberBlue-50 text-barberBlue-700 flex items-center justify-center text-xl shrink-0">
+                    <i class="fa-solid fa-store"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <h3 class="text-base font-extrabold text-barberBlue-900">สถานะการเปิดให้บริการของร้านวันนี้</h3>
+                        <span id="adminShopStatusPill" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-700">
+                            เปิดร้าน
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-0.5">กดเลือกสถานะเพื่อแสดงผลที่หน้าจองคิวของลูกค้าทันที (เวลาเปิด-ปิดปกติ 07:00 - 18:00 น.)</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2.5 w-full sm:w-auto">
+                <button id="btnSetShopOpen" onclick="setShopStatus(true)" class="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl text-xs font-extrabold transition flex items-center justify-center gap-1.5 border shadow-sm">
+                    <i class="fa-solid fa-door-open"></i> วันนี้เปิดร้าน
+                </button>
+                <button id="btnSetShopClosed" onclick="setShopStatus(false)" class="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl text-xs font-extrabold transition flex items-center justify-center gap-1.5 border shadow-sm">
+                    <i class="fa-solid fa-door-closed"></i> วันนี้ปิดร้าน
+                </button>
+            </div>
+        </div>
+
+        <!-- Stat Cards -->
+        <div class="flex justify-between items-center mb-3 bg-white/90 px-4 py-2.5 rounded-2xl border border-slate-200">
+            <h3 class="text-base font-bold text-barberBlue-900 flex items-center gap-2">
+                <i class="fa-solid fa-chart-pie text-barberRed-600"></i> สรุปสถิติและยอดขายประจำวัน
+            </h3>
+            <button onclick="confirmResetStats()" class="px-3.5 py-1.5 bg-barberRed-50 hover:bg-barberRed-100 text-barberRed-600 border border-barberRed-200 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-sm active:scale-95">
+                <i class="fa-solid fa-rotate-right"></i> รีเซ็ตสถิติประจำวัน
+            </button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
+            <div class="bg-white p-6 rounded-3xl shadow-md border-l-4 border-barberBlue-700 flex items-center justify-between">
+                <div>
+                    <p class="text-slate-500 text-sm font-medium">คิวที่รอรับบริการขณะนี้</p>
+                    <p id="statPending" class="text-3xl font-extrabold text-barberBlue-700 mt-1">0</p>
+                </div>
+                <div class="w-12 h-12 bg-barberBlue-50 text-barberBlue-700 rounded-2xl flex items-center justify-center text-xl">
+                    <i class="fa-solid fa-scissors"></i>
+                </div>
+            </div>
+            <div class="bg-white p-6 rounded-3xl shadow-md border-l-4 border-emerald-500 flex items-center justify-between">
+                <div>
+                    <p class="text-slate-500 text-sm font-medium">ตัดผมสำเร็จแล้วทั้งหมด</p>
+                    <p id="statCompleted" class="text-3xl font-extrabold text-emerald-600 mt-1">0</p>
+                </div>
+                <div class="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center text-xl">
+                    <i class="fa-solid fa-check-circle"></i>
+                </div>
+            </div>
+            <div class="bg-white p-6 rounded-3xl shadow-md border-l-4 border-barberRed-600 flex items-center justify-between">
+                <div>
+                    <p class="text-slate-500 text-sm font-medium">ลูกค้ายกเลิกคิวสะสม</p>
+                    <p id="statCancelled" class="text-3xl font-extrabold text-barberRed-600 mt-1">0</p>
+                </div>
+                <div class="w-12 h-12 bg-barberRed-50 text-barberRed-600 rounded-2xl flex items-center justify-center text-xl">
+                    <i class="fa-solid fa-ban"></i>
+                </div>
+            </div>
+            <div class="bg-white p-6 rounded-3xl shadow-md border-l-4 border-amber-500 flex items-center justify-between">
+                <div>
+                    <p class="text-slate-500 text-sm font-medium">ยอดตัดผมวันนี้ (เฉพาะสำเร็จ)</p>
+                    <p id="statRevenue" class="text-3xl font-extrabold text-amber-600 mt-1">0 ฿</p>
+                </div>
+                <div class="w-12 h-12 bg-amber-50 text-amber-600 rounded-2xl flex items-center justify-center text-xl">
+                    <i class="fa-solid fa-coins"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Queue Table Card -->
+        <div class="bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden">
+            <div class="p-6 border-b border-slate-100 flex justify-between items-center">
+                <h3 class="text-lg font-bold text-barberBlue-900 flex items-center gap-2">
+                    <i class="fa-solid fa-list-check text-barberBlue-700"></i> รายการคิวลูกค้าในระบบ
+                </h3>
+                <span class="text-xs text-slate-400">อัปเดตอัตโนมัติ</span>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-barberBlue-50 text-barberBlue-900 text-xs uppercase font-bold">
+                            <th class="p-4 pl-6">คิวที่</th>
+                            <th class="p-4">ข้อมูลลูกค้า / ข้อความฝากถึงร้าน</th>
+                            <th class="p-4">ช่าง / บริการ</th>
+                            <th class="p-4">เวลานัดหมาย</th>
+                            <th class="p-4 text-center">จัดการคิว (Action)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="queueTableBody" class="divide-y divide-slate-100 text-sm">
+                        <!-- รายการคิวจะถูกสร้างโดย JS -->
+                    </tbody>
+                </table>
+            </div>
+            <div id="emptyState" class="p-12 text-center text-slate-400 hidden">
+                <i class="fa-solid fa-inbox text-4xl mb-3 text-slate-300"></i>
+                <p>ยังไม่มีรายการคิวลูกค้าในขณะนี้</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal ยืนยันการรีเซ็ตสถิติ -->
+    <div id="resetConfirmModal" class="fixed inset-0 bg-barberBlue-900/60 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl border border-slate-100">
+            <div class="w-16 h-16 bg-barberRed-100 text-barberRed-600 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <h3 class="text-xl font-bold text-slate-800 mb-2">ยืนยันรีเซ็ตสถิติและยอดขาย?</h3>
+            <p class="text-slate-500 text-xs mb-6">ต้องการปรับสถิติ "ตัดผมสำเร็จ" "ยกเลิกคิว" และ "ยอดตัดผมวันนี้" ให้กลายเป็น 0 เพื่อเริ่มวันใหม่ใช่หรือไม่?</p>
+            
+            <div class="flex gap-3">
+                <button onclick="closeResetModal()" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold rounded-xl transition text-sm">
+                    ยกเลิก
+                </button>
+                <button onclick="executeResetStats()" class="flex-1 py-2.5 bg-barberRed-600 hover:bg-barberRed-700 text-white font-bold rounded-xl shadow-md transition text-sm">
+                    ยืนยันรีเซ็ต
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="text-center py-6 text-xs font-semibold text-barberBlue-900 bg-white/90 border-t border-slate-200 mt-8">
+        &copy; ร้านตัดผมชาย Queue Booking System. Designed for Barbershop.
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // รายการช่วงเวลาเปิดให้บริการ (07:00 - 18:00 น.)
+        const TIME_SLOTS = [
+            '07:00', '08:00', '09:00', '10:00', '11:00',
+            '13:00', '14:00', '15:00', '16:00', '17:00'
+        ];
+
+        // Data Structures
+        let queueList = JSON.parse(localStorage.getItem('barber_queues')) || [];
+        let stats = JSON.parse(localStorage.getItem('barber_stats')) || { completed: 0, cancelled: 0, revenue: 0 };
+        if (typeof stats.revenue !== 'number') stats.revenue = 0;
+        let currentQueueNum = parseInt(localStorage.getItem('barber_queue_num')) || 1;
+        let isShopOpen = localStorage.getItem('barber_shop_open') === null
+            ? true
+            : JSON.parse(localStorage.getItem('barber_shop_open'));
+
+        // ป้องกัน XSS เมื่อแสดงข้อความที่ลูกค้าพิมพ์ (แก้ไข Syntax Error แล้ว)
+        function escapeHtml(text) {
+            if (!text) return '';
+            return String(text)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        // คำนวณราคาจากข้อความบริการ
+        function calculateServicePrice(serviceText) {
+            if (!serviceText) return 0;
+            const matches = serviceText.match(/([0-9,]+)\s*฿/g);
+            if (!matches) return 0;
+            return matches.reduce((sum, raw) => {
+                const num = parseInt(raw.replace(/[^0-9]/g, ''), 10);
+                return sum + (isNaN(num) ? 0 : num);
+            }, 0);
+        }
+
+        // Initialize Page
+        document.addEventListener('DOMContentLoaded', () => {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('bookingDate').value = today;
+            document.getElementById('bookingDate').min = today;
+            
+            updateShopStatusUI();
+            renderTimeSlots();
+            renderQueueTable();
+            updateStatsDisplay();
+        });
+
+        // สร้างและอัปเดตตัวเลือกช่วงเวลาตามวันที่เลือก
+        function renderTimeSlots(preserveSelected = false) {
+            const dateInput = document.getElementById('bookingDate');
+            const timeSelect = document.getElementById('bookingTime');
+            const selectedDate = dateInput ? dateInput.value : '';
+            const previousValue = preserveSelected ? timeSelect.value : '';
+
+            const bookedTimesForDate = new Set(
+                queueList
+                    .filter(q => q.date === selectedDate)
+                    .map(q => q.time)
+            );
+
+            timeSelect.innerHTML = '<option value="">-- เลือกช่วงเวลาไปตัดผม (07:00 - 18:00 น.) --</option>';
+
+            TIME_SLOTS.forEach(slot => {
+                const option = document.createElement('option');
+                option.value = slot;
+
+                if (bookedTimesForDate.has(slot)) {
+                    option.disabled = true;
+                    option.textContent = `${slot} น. (เวลานี้มีลูกค้าท่านอื่นจองไว้แล้ว)`;
+                    option.style.color = '#94a3b8';
+                    option.style.backgroundColor = '#e2e8f0';
+                } else {
+                    option.disabled = false;
+                    option.textContent = `${slot} น.`;
+                    option.style.color = '#0f172a';
+                    option.style.backgroundColor = '#ffffff';
+                }
+
+                timeSelect.appendChild(option);
+            });
+
+            if (previousValue && !bookedTimesForDate.has(previousValue)) {
+                timeSelect.value = previousValue;
+            } else {
+                timeSelect.value = '';
+            }
+        }
+
+        // ตั้งค่าสถานะเปิด-ปิดร้านจากหน้าแอดมิน
+        function setShopStatus(openState) {
+            isShopOpen = openState;
+            localStorage.setItem('barber_shop_open', JSON.stringify(isShopOpen));
+            updateShopStatusUI();
+        }
+
+        // อัปเดตการแสดงผลสถานะเปิด-ปิดร้านทั้งหน้าลูกค้าและหน้าแอดมิน
+        function updateShopStatusUI() {
+            const badge = document.getElementById('customerShopStatusBadge');
+            const dot = document.getElementById('customerShopStatusDot');
+            const text = document.getElementById('customerShopStatusText');
+            const closedBanner = document.getElementById('shopClosedBanner');
+            const submitBtn = document.getElementById('submitBookingBtn');
+
+            const adminPill = document.getElementById('adminShopStatusPill');
+            const btnOpen = document.getElementById('btnSetShopOpen');
+            const btnClosed = document.getElementById('btnSetShopClosed');
+
+            if (isShopOpen) {
+                badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-700 border border-emerald-300';
+                dot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
+                text.innerText = 'เปิดร้าน';
+                closedBanner.classList.add('hidden');
+                submitBtn.disabled = false;
+                submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+
+                adminPill.className = 'px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-700';
+                adminPill.innerText = 'เปิดร้าน';
+
+                btnOpen.className = 'flex-1 sm:flex-initial px-4 py-2.5 rounded-xl text-xs font-extrabold transition flex items-center justify-center gap-1.5 border shadow-sm bg-emerald-600 text-white border-emerald-700';
+                btnClosed.className = 'flex-1 sm:flex-initial px-4 py-2.5 rounded-xl text-xs font-extrabold transition flex items-center justify-center gap-1.5 border shadow-sm bg-slate-50 text-slate-600 border-slate-200 hover:bg-barberRed-50 hover:text-barberRed-600';
+            } else {
+                badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-barberRed-100 text-barberRed-700 border border-barberRed-300';
+                dot.className = 'w-2 h-2 rounded-full bg-barberRed-600';
+                text.innerText = 'ปิดร้าน';
+                closedBanner.classList.remove('hidden');
+                submitBtn.disabled = true;
+                submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+
+                adminPill.className = 'px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-barberRed-100 text-barberRed-700';
+                adminPill.innerText = 'ปิดร้าน';
+
+                btnOpen.className = 'flex-1 sm:flex-initial px-4 py-2.5 rounded-xl text-xs font-extrabold transition flex items-center justify-center gap-1.5 border shadow-sm bg-slate-50 text-slate-600 border-slate-200 hover:bg-emerald-50 hover:text-emerald-700';
+                btnClosed.className = 'flex-1 sm:flex-initial px-4 py-2.5 rounded-xl text-xs font-extrabold transition flex items-center justify-center gap-1.5 border shadow-sm bg-barberRed-600 text-white border-barberRed-700';
+            }
+        }
+
+        // Navigation / View Switching
+        function switchView(viewName) {
+            document.getElementById('customer-view').classList.add('hidden');
+            document.getElementById('login-view').classList.add('hidden');
+            document.getElementById('admin-view').classList.add('hidden');
+            document.getElementById('nav-customer').classList.remove('bg-barberRed-600', 'text-white', 'shadow-sm');
+            document.getElementById('nav-admin').classList.remove('bg-barberRed-600', 'text-white', 'shadow-sm');
+
+            if(viewName === 'customer') {
+                document.getElementById('customer-view').classList.remove('hidden');
+                document.getElementById('nav-customer').classList.add('bg-barberRed-600', 'text-white', 'shadow-sm');
+                updateShopStatusUI();
+                renderTimeSlots(true);
+            } else if(viewName === 'login') {
+                if(sessionStorage.getItem('adminLoggedIn') === 'true') {
+                    switchView('admin');
+                    return;
+                }
+                document.getElementById('login-view').classList.remove('hidden');
+                document.getElementById('nav-admin').classList.add('bg-barberRed-600', 'text-white', 'shadow-sm');
+            } else if(viewName === 'admin') {
+                document.getElementById('admin-view').classList.remove('hidden');
+                document.getElementById('nav-admin').classList.add('bg-barberRed-600', 'text-white', 'shadow-sm');
+                updateShopStatusUI();
+                renderQueueTable();
+                updateStatsDisplay();
+            }
+        }
+
+        // Customer Booking Form Handler
+        function handleBookingSubmit(event) {
+            event.preventDefault();
+
+            if (!isShopOpen) {
+                alert('ขออภัย ขณะนี้ร้านปิดให้บริการ ไม่สามารถจองคิวได้');
+                return;
+            }
+            
+            const name = document.getElementById('custName').value;
+            const phone = document.getElementById('custPhone').value;
+            const date = document.getElementById('bookingDate').value;
+            const time = document.getElementById('bookingTime').value;
+            const note = document.getElementById('custNote').value.trim();
+
+            if (!time) {
+                alert('กรุณาเลือกช่วงเวลาที่ต้องการจอง');
+                return;
+            }
+
+            const isAlreadyBooked = queueList.some(q => q.date === date && q.time === time);
+            if (isAlreadyBooked) {
+                alert('เวลานี้มีลูกค้าท่านอื่นจองไว้แล้ว กรุณาเลือกช่วงเวลาอื่น');
+                renderTimeSlots();
+                return;
+            }
+
+            const ownerNameText = document.getElementById('barberOwnerName').innerText;
+            const barber = `${ownerNameText} (เจ้าของร้าน)`;
+
+            const serviceEls = document.querySelectorAll('input[name="service"]:checked');
+            const selectedServices = Array.from(serviceEls).map(el => el.value);
+            if(selectedServices.length === 0) {
+                alert('กรุณาเลือกบริการอย่างน้อย 1 รายการ');
+                return;
+            }
+
+            const queueId = `B-${String(currentQueueNum).padStart(3, '0')}`;
+            currentQueueNum++;
+            localStorage.setItem('barber_queue_num', currentQueueNum);
+
+            const newBooking = {
+                id: queueId,
+                name: name,
+                phone: phone,
+                barber: barber,
+                service: selectedServices.join(', '),
+                date: date,
+                time: time,
+                note: note,
+                timestamp: new Date().getTime()
+            };
+
+            queueList.push(newBooking);
+            localStorage.setItem('barber_queues', JSON.stringify(queueList));
+
+            // Show Success Modal
+            document.getElementById('modalQueueId').innerText = queueId;
+            document.getElementById('modalCustName').innerText = name;
+            document.getElementById('modalDateTime').innerText = `${date} เวลา ${time} น.`;
+
+            const modalNoteRow = document.getElementById('modalNoteRow');
+            const modalCustNote = document.getElementById('modalCustNote');
+            if (note) {
+                modalCustNote.innerText = note;
+                modalNoteRow.classList.remove('hidden');
+            } else {
+                modalNoteRow.classList.add('hidden');
+            }
+
+            const successModal = document.getElementById('successModal');
+            successModal.classList.remove('hidden');
+            successModal.scrollTop = 0; // เลื่อนให้แสดงตั้งแต่ส่วนบนสุดเสมอ
+
+            // Reset Form
+            document.getElementById('bookingForm').reset();
+            document.getElementById('bookingDate').value = date;
+            renderTimeSlots();
+        }
+
+        function closeSuccessModal() {
+            document.getElementById('successModal').classList.add('hidden');
+        }
+
+        // Admin Login Handler
+        function handleLoginSubmit(event) {
+            event.preventDefault();
+            const username = document.getElementById('adminUsername').value;
+            const password = document.getElementById('adminPassword').value;
+            const errorElement = document.getElementById('loginError');
+
+            if(password === '1234') {
+                errorElement.classList.add('hidden');
+                sessionStorage.setItem('adminLoggedIn', 'true');
+                document.getElementById('adminDisplayName').innerText = username || 'เจ้าของร้าน';
+                switchView('admin');
+                document.getElementById('loginForm').reset();
+            } else {
+                errorElement.classList.remove('hidden');
+            }
+        }
+
+        function logoutAdmin() {
+            sessionStorage.removeItem('adminLoggedIn');
+            switchView('login');
+        }
+
+        // Action Handlers for Admin Dashboard
+        function markCompleted(queueId) {
+            const targetQueue = queueList.find(q => q.id === queueId);
+            const earnedAmount = targetQueue ? calculateServicePrice(targetQueue.service) : 0;
+
+            queueList = queueList.filter(q => q.id !== queueId);
+            stats.completed += 1;
+            stats.revenue += earnedAmount;
+            saveAndRefresh();
+        }
+
+        function markCancelled(queueId) {
+            queueList = queueList.filter(q => q.id !== queueId);
+            stats.cancelled += 1;
+            saveAndRefresh();
+        }
+
+        function saveAndRefresh() {
+            localStorage.setItem('barber_queues', JSON.stringify(queueList));
+            localStorage.setItem('barber_stats', JSON.stringify(stats));
+            renderTimeSlots(true);
+            renderQueueTable();
+            updateStatsDisplay();
+        }
+
+        // Stat Reset Logic
+        function confirmResetStats() {
+            document.getElementById('resetConfirmModal').classList.remove('hidden');
+        }
+
+        function closeResetModal() {
+            document.getElementById('resetConfirmModal').classList.add('hidden');
+        }
+
+        function executeResetStats() {
+            stats.completed = 0;
+            stats.cancelled = 0;
+            stats.revenue = 0;
+            localStorage.setItem('barber_stats', JSON.stringify(stats));
+            
+            document.getElementById('statCompleted').innerText = "0";
+            document.getElementById('statCancelled').innerText = "0";
+            document.getElementById('statRevenue').innerText = "0 ฿";
+            
+            updateStatsDisplay();
+            closeResetModal();
+        }
+
+        // Render Functions
+        function renderQueueTable() {
+            const tbody = document.getElementById('queueTableBody');
+            const emptyState = document.getElementById('emptyState');
+            tbody.innerHTML = '';
+
+            if (queueList.length === 0) {
+                emptyState.classList.remove('hidden');
+                return;
+            } else {
+                emptyState.classList.add('hidden');
+            }
+
+            queueList.forEach(item => {
+                const safeName = escapeHtml(item.name);
+                const safePhone = escapeHtml(item.phone);
+                const safeService = escapeHtml(item.service);
+                const safeBarber = escapeHtml(item.barber);
+                const safeTime = escapeHtml(item.time);
+                const safeDate = escapeHtml(item.date);
+                const safeNote = escapeHtml(item.note);
+
+                const noteBlock = safeNote
+                    ? `<div class="mt-2 inline-flex items-start gap-1.5 px-2.5 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs max-w-xs">
+                           <i class="fa-solid fa-comment-dots text-amber-600 mt-0.5 shrink-0"></i>
+                           <span><strong>ข้อความลูกค้า:</strong> ${safeNote}</span>
+                       </div>`
+                    : '';
+
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-barberBlue-50/40 transition border-b border-slate-100';
+                tr.innerHTML = `
+                    <td class="p-4 pl-6 font-extrabold text-barberRed-600 align-top">${escapeHtml(item.id)}</td>
+                    <td class="p-4 align-top">
+                        <div class="font-bold text-slate-800">${safeName}</div>
+                        <div class="text-xs text-slate-500"><i class="fa-solid fa-phone text-barberBlue-600"></i> ${safePhone}</div>
+                        ${noteBlock}
+                    </td>
+                    <td class="p-4 align-top">
+                        <div class="text-slate-700 font-medium">${safeService}</div>
+                        <div class="text-xs text-barberBlue-700 font-semibold"><i class="fa-solid fa-user"></i> ${safeBarber}</div>
+                    </td>
+                    <td class="p-4 align-top">
+                        <div class="text-slate-700 font-semibold">${safeTime} น.</div>
+                        <div class="text-xs text-slate-400">${safeDate}</div>
+                    </td>
+                    <td class="p-4 text-center align-top">
+                        <div class="flex items-center justify-center gap-2">
+                            <button onclick="markCompleted('${escapeHtml(item.id)}')" title="ตัดผมสำเร็จ" class="px-3 py-1.5 bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white rounded-xl text-xs font-bold transition flex items-center gap-1 border border-emerald-200 hover:border-transparent">
+                                <i class="fa-solid fa-check"></i> ตัดผมสำเร็จ
+                            </button>
+                            <button onclick="markCancelled('${escapeHtml(item.id)}')" title="ลูกค้ายกเลิกคิว" class="px-3 py-1.5 bg-barberRed-50 hover:bg-barberRed-600 text-barberRed-600 hover:text-white rounded-xl text-xs font-bold transition flex items-center gap-1 border border-barberRed-200 hover:border-transparent">
+                                <i class="fa-solid fa-xmark"></i> ลูกค้ายกเลิกคิว
+                            </button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function updateStatsDisplay() {
+            document.getElementById('statPending').innerText = queueList.length;
+            document.getElementById('statCompleted').innerText = stats.completed;
+            document.getElementById('statCancelled').innerText = stats.cancelled;
+            document.getElementById('statRevenue').innerText = `${stats.revenue.toLocaleString('th-TH')} ฿`;
+        }
+    </script>
+</body>
+</html>
+```[cite: 1]
